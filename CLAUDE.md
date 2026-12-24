@@ -28,6 +28,8 @@ Required environment variables (loaded from `.env` via python-dotenv, see `confi
 
 MySQL must be running and reachable. There is no migration tool — schema lives in code (see below).
 
+For deployment to the live server (backups, updating, rollback), follow `DEVELOPMENT.md`. The live database, `.env` and uploads are not in Git: never run `git clean -fdx`, `git reset --hard` or `seed_data.py` there.
+
 ## Architecture
 
 Layered MVC. Request flow: **Routes (Blueprint classes) → Controllers → Models (extend BaseModel) → Database (raw PyMySQL) → MySQL**.
@@ -39,6 +41,9 @@ Layered MVC. Request flow: **Routes (Blueprint classes) → Controllers → Mode
 - **`app/models/database.py`** — Raw PyMySQL wrapper (`fetch_one`/`fetch_all`/`execute`, `autocommit=False`, DictCursor). Also owns the **entire schema**: `create_tables()` defines every table with `CREATE TABLE IF NOT EXISTS`, runs idempotent in-place migrations via `add_column_if_missing`/`MODIFY COLUMN`, seeds default settings row (id=1), and seeds the initial admin. To add a column, edit both the `CREATE TABLE` and an `add_column_if_missing` call, so new and existing databases both get it. For bikes, also update the explicit column lists in `Bike.save()`/`Bike.update()` and `AdminController._form_data()`.
 - **`app/auth.py`** — `admin_required` decorator checks `session["admin_id"]` and `session["role"] == "admin"`, clears stale sessions, and redirects to `admin.login`.
 - **Templates** — public pages extend `base.html` and expect `settings` (from `PublicController._common()`); admin pages extend `admin/base.html` and expect `new_inquiries` (from `inquiry_model.count_new()`). Every render must pass these, including validation-error re-renders.
+- **Public header and footer** — `partials/public_nav.html` and `partials/footer.html` are styled by `static/css/layout.css` and `static/js/layout.js`, loaded by `base.html` on every public page. The header is exactly 5rem high; `public.css` offsets depend on it. `site.css`/`site.js` are shared with the admin panel.
+- **Public page front end** — home, bikes, about and contact share `static/css/public.css` (scoped under `.page`), `static/js/public.js`, and `templates/partials/` (`public_assets.html`, `macros.html` with `bike_item`/`photo_url`/`rupees`, `visit.html`). `bike_detail.html` and admin pages still use Tailwind (CDN) + `site.css`. The JS is progressive enhancement: filters and forms must work without it, and motion must respect `prefers-reduced-motion`.
+- **Catalogue filtering** — done on the server in `PublicController.bikes()`; `public.js` fetches the same URL and swaps only `[data-results]`. Bike data sent to the browser as JSON must list public fields one by one (`_compare_data`), never whole rows, because they hold purchase prices.
 - **`app/extensions.py`** — shared `csrf` (Flask-WTF CSRFProtect) and `limiter` (Flask-Limiter, keyed by remote address) singletons, `init_app`-ed in the factory.
 
 ## Conventions

@@ -185,6 +185,19 @@
         href="{{ url_for('static', filename='css/site.css') }}"
     >
 
+    <link
+        rel="preload"
+        href="{{ url_for('static', filename='fonts/anton/latin.woff2') }}"
+        as="font"
+        type="font/woff2"
+        crossorigin
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/layout.css') }}"
+    >
+
 
     <!-- =====================================================
          LOCAL BUSINESS STRUCTURED DATA
@@ -373,7 +386,7 @@
          PAGE CONTENT
     ====================================================== -->
 
-    <main>
+    <main id="content">
 
         {% block content %}
         {% endblock %}
@@ -396,6 +409,11 @@
 
     <script
         src="{{ url_for('static', filename='js/site.js') }}"
+        defer
+    ></script>
+
+    <script
+        src="{{ url_for('static', filename='js/layout.js') }}"
         defer
     ></script>
 

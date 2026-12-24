@@ -1,0 +1,382 @@
+/* =========================================================
+   PUBLIC HEADER AND FOOTER
+   Loaded by templates/base.html on every public page.
+   The header is 5rem high. css/public.css relies on that.
+========================================================= */
+
+/* License: static/fonts/anton/OFL.txt */
+@font-face {
+    font-family: "Anton";
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url("../fonts/anton/latin.woff2") format("woff2");
+}
+
+.site-header,
+.site-menu,
+.site-footer {
+    --ink: #1d1e20;
+    --edge: max(clamp(1rem, 3vw, 2rem), calc((100vw - 80rem) / 2 + 2rem));
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --title: "Anton", "Barlow Condensed", system-ui, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+}
+
+:is(.site-header, .site-menu) :is(a, button):focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+}
+
+.skip-link {
+    position: fixed;
+    top: .75rem;
+    left: .75rem;
+    z-index: 60;
+    padding: .75rem 1.25rem;
+    background: #1d1e20;
+    color: #fff;
+    font-weight: 600;
+    transform: translateY(-200%);
+}
+
+.skip-link:focus { transform: none; }
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #fff;
+    color: var(--ink);
+    transition: box-shadow .25s;
+}
+
+.site-header.is-stuck { box-shadow: 0 1px 0 #c9cbce; }
+
+.site-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 5rem;
+    padding-inline: var(--edge);
+}
+
+.site-brand {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-right: auto;
+    font-family: var(--title);
+    font-size: 1.375rem;
+    line-height: 1.15;
+}
+
+.site-brand img { width: 3.5rem; height: 3.5rem; }
+
+.site-nav {
+    position: relative;
+    display: flex;
+    align-self: stretch;
+    margin-right: clamp(.25rem, 1.2vw, 1.25rem);
+}
+
+.site-nav a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-inline: clamp(.6rem, 1.1vw, 1rem);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.site-nav a[aria-current] { font-weight: 600; }
+
+/* The red bar. Script moves one shared bar between links. */
+.site-nav:not(.has-mark) a:is([aria-current], :hover)::after,
+.site-nav-mark {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: .3rem;
+    background: var(--red);
+}
+
+.site-nav-mark {
+    width: 1px;
+    opacity: 0;
+    transform-origin: left;
+}
+
+.site-nav-mark.is-on { opacity: 1; }
+
+.site-call,
+.site-menu-button,
+.site-menu-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.875rem;
+    padding: .5rem 1.15rem;
+    border-radius: .2rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s, color .2s;
+}
+
+.site-call { background: var(--red); color: #fff; }
+.site-call:hover { background: var(--ink); }
+
+.site-menu-button,
+.site-menu-link { background: #eeeff0; color: var(--ink); }
+
+.site-menu-button:hover { background: var(--ink); color: #fff; }
+
+.site-header :is(.site-menu-button, .site-menu-link) { display: none; }
+
+
+/* =========================================================
+   PHONE MENU
+========================================================= */
+.site-menu {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0 var(--edge) 1.5rem;
+    border: 0;
+    overflow-y: auto;
+    background: var(--red);
+    color: #fff;
+}
+
+.site-menu[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.site-menu::backdrop { background: var(--red); }
+
+html:has(.site-menu[open]) { overflow: hidden; }
+
+.site-menu-top {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    height: 5rem;
+}
+
+.site-menu-name { font-family: var(--title); font-size: 1.375rem; }
+
+.site-menu nav {
+    display: grid;
+    margin-block: auto;
+    padding-block: 1rem;
+}
+
+.site-menu nav a {
+    padding-block: .3rem;
+    font-family: var(--title);
+    font-size: clamp(2.25rem, min(12vw, 8.5svh), 4.5rem);
+    line-height: 1.2;
+}
+
+.site-menu nav a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: .08em;
+    text-underline-offset: .16em;
+}
+
+.site-menu :is(a, button):focus-visible { outline-color: #fff; }
+
+.site-menu-contact { display: flex; flex-shrink: 0; gap: .75rem; }
+
+.site-menu-contact a { flex: 1; min-height: 3.25rem; }
+.site-menu-contact .site-call { background: var(--ink); }
+
+.site-menu-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: .2rem;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   FOOTER
+========================================================= */
+.site-footer {
+    --soft: #b9bbbf;
+    margin-top: 5rem;
+    overflow: clip;
+    background: var(--ink);
+    color: #fff;
+    view-timeline: --footer block;
+}
+
+.site-footer a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.footer-main {
+    display: grid;
+    grid-template-columns: 3.2fr 4.4fr 2fr 1.6fr;
+    gap: 3rem clamp(1.5rem, 4vw, 4rem);
+    padding: clamp(3.5rem, 7vw, 6.5rem) var(--edge) clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.footer-brand p {
+    max-width: 30ch;
+    margin-top: 1.5rem;
+    color: var(--soft);
+}
+
+.footer-disc {
+    display: block;
+    width: 8.5rem;
+    height: 8.5rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.footer-disc img { width: 100%; height: 100%; }
+
+.footer-contact {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: .3rem;
+    font-style: normal;
+    overflow-wrap: anywhere;
+}
+
+.footer-phone {
+    margin-bottom: .6rem;
+    font-family: var(--title);
+    font-size: clamp(2.5rem, 4.4vw, 4.25rem);
+    line-height: 1.12;
+    background: linear-gradient(var(--red), var(--red)) 0 100% / 0 .07em no-repeat;
+    transition: background-size .45s var(--ease);
+}
+
+.footer-phone:hover { background-size: 100% .07em; }
+.footer-hours { white-space: pre-line; }
+
+.site-footer ul { margin: 0; padding: 0; list-style: none; }
+
+.footer-item {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 2.75rem;
+    transition: transform .3s var(--ease);
+}
+
+.footer-item:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: .3em;
+}
+
+li .footer-item:hover { transform: translateX(.35rem); }
+
+.footer-item i { width: 1.25rem; text-align: center; }
+
+.footer-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem 2rem;
+    padding: 0 var(--edge) 2rem;
+    color: var(--soft);
+    font-size: 1rem;
+}
+
+.footer-end a {
+    display: inline-block;
+    padding-block: .55rem;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: .3em;
+}
+
+
+/* =========================================================
+   MOTION
+========================================================= */
+@media (prefers-reduced-motion: no-preference) {
+
+    .site-nav-mark.is-ready { transition: transform .4s var(--ease), opacity .2s; }
+
+    .site-brand img { transition: transform .7s var(--ease); }
+    .site-brand:hover img { transform: rotate(360deg); }
+
+    .site-menu[open] { animation: menu-open .45s var(--ease); }
+    .site-menu[open] nav a { animation: menu-item .5s calc(.08s + var(--i) * .05s) var(--ease) both; }
+
+    @supports (animation-timeline: view()) {
+        .footer-disc {
+            animation: footer-roll linear both;
+            animation-timeline: --footer;
+            animation-range: entry 0% entry 80%;
+        }
+    }
+}
+
+@keyframes menu-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes menu-item { from { opacity: 0; transform: translateY(1.5rem); } }
+@keyframes footer-roll { from { transform: translateX(75vw) rotate(540deg); } to { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.site-header, .site-menu, .site-footer) * { transition: none !important; }
+}
+
+
+/* =========================================================
+   TABLET AND PHONE
+========================================================= */
+@media (max-width: 1060px) {
+
+    .site-nav { display: none; }
+    .site-header :is(.site-menu-button, .site-menu-link) { display: inline-flex; }
+    .site-bar { gap: .6rem; }
+    .footer-main { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+
+    .site-header .site-call span { display: none; }
+    .site-brand { gap: .6rem; font-size: 1.125rem; }
+    .site-brand img { width: 3rem; height: 3rem; }
+    .site-call,
+    .site-menu-button,
+    .site-menu-link { padding-inline: .9rem; }
+
+    .footer-main { gap: 2.25rem 1.25rem; }
+    .footer-brand,
+    .footer-contact { grid-column: 1 / -1; }
+    .footer-phone { font-size: clamp(2.5rem, 13vw, 4rem); }
+}
+
+/* Very narrow screens or very large text */
+@media (max-width: 21em) {
+    .site-brand span { display: none; }
+    .footer-main { grid-template-columns: minmax(0, 1fr); }
+}

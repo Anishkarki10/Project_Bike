@@ -4,15 +4,6 @@
    Everything sits inside .page, so other pages are not affected.
 ========================================================= */
 
-/* License: static/fonts/anton/OFL.txt */
-@font-face {
-    font-family: "Anton";
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-    src: url("../fonts/anton/latin.woff2") format("woff2");
-}
-
 .page {
     --ink: #1d1e20;
     --soft: #5b5e63;
@@ -120,8 +111,8 @@
     font-size: 1rem;
 }
 
-/* The shared footer sits directly under the map here. */
-body > footer.mt-20 { margin-top: 0; }
+/* These pages bring their own space above the footer. */
+main:has(> .page) + .site-footer { margin-top: 0; }
 
 
 /* =========================================================

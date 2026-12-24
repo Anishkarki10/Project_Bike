@@ -1,353 +1,108 @@
-<header
-    class="sticky top-0 z-50 bg-white/95
-           backdrop-blur border-b border-gray-200 shadow-sm"
->
+{% set phone = settings.phone if settings and settings.phone else '9860541990' %}
+{% set business = settings.business_name if settings and settings.business_name else 'Supa Auto Link' %}
 
-    {% set phone = settings.phone if settings and settings.phone else '9860541990' %}
+{# label, address, endpoints that count as this page #}
+{% set links = [
+    ('Home', url_for('public.home'), ['public.home']),
+    ('Available bikes', url_for('public.bikes'), ['public.bikes', 'public.bike_detail']),
+    ('Sell your bike', url_for('public.home') ~ '#sell', []),
+    ('About us', url_for('public.about'), ['public.about']),
+    ('Contact', url_for('public.contact'), ['public.contact'])
+] %}
 
+<a class="skip-link" href="#content">Skip to content</a>
 
-    <!-- =====================================================
-         DESKTOP / MAIN HEADER
-    ====================================================== -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<header class="site-header" data-site-header>
 
-        <div class="flex items-center justify-between h-20">
+    <div class="site-bar">
 
-
-            <!-- =================================================
-                 LOGO
-            ================================================== -->
-            <a
-                href="{{ url_for('public.home') }}"
-                class="flex items-center gap-3"
-                aria-label="Supa Auto Link Home"
+        <!-- =================================================
+             LOGO
+        ================================================== -->
+        <a class="site-brand" href="{{ url_for('public.home') }}" aria-label="{{ business }}, home">
+            <img
+                src="{{ url_for('static', filename='images/logo.png') }}"
+                alt=""
+                width="56"
+                height="56"
             >
-
-                <img
-                    src="{{ url_for('static', filename='images/logo.png') }}"
-                    alt="Supa Auto Link"
-                    class="w-14 h-14 object-contain"
-                >
+            <span>{{ business }}</span>
+        </a>
 
 
-                <div class="leading-tight hidden sm:block">
+        <!-- =================================================
+             WIDE SCREENS
+        ================================================== -->
+        <nav class="site-nav" aria-label="Main" data-site-nav>
 
-                    <p
-                        class="font-display text-xl
-                               font-extrabold tracking-wide"
-                    >
-                        SUPA AUTO LINK
-                    </p>
-
-                    <p
-                        class="text-[10px]
-                               tracking-[0.28em]
-                               text-gray-500"
-                    >
-                        BUY • SELL • EXCHANGE
-                    </p>
-
-                </div>
-
-            </a>
-
-
-
-            <!-- =================================================
-                 DESKTOP NAVIGATION
-            ================================================== -->
-            <nav
-                class="hidden md:flex items-center
-                       gap-1 text-sm font-semibold"
-                aria-label="Main navigation"
-            >
-
+            {% for label, address, endpoints in links %}
                 <a
-                    href="{{ url_for('public.home') }}"
-                    class="nav-link"
-                    {% if request.endpoint == 'public.home' %}aria-current="page"{% endif %}
-                >
-                    Home
-                </a>
+                    href="{{ address }}"
+                    {% if request.endpoint in endpoints %}aria-current="page"{% endif %}
+                >{{ label }}</a>
+            {% endfor %}
 
-
-                <a
-                    href="{{ url_for('public.bikes') }}"
-                    class="nav-link"
-                    {% if request.endpoint == 'public.bikes' %}aria-current="page"{% endif %}
-                >
-                    Available Bikes
-                </a>
-
-
-                <a
-                    href="{{ url_for('public.about') }}"
-                    class="nav-link"
-                    {% if request.endpoint == 'public.about' %}aria-current="page"{% endif %}
-                >
-                    About Us
-                </a>
-
-
-                <a
-                    href="{{ url_for('public.contact') }}"
-                    class="nav-link"
-                    {% if request.endpoint == 'public.contact' %}aria-current="page"{% endif %}
-                >
-                    Contact
-                </a>
-
-            </nav>
-
-
-
-            <!-- =================================================
-                 DESKTOP ACTIONS
-            ================================================== -->
-            <div
-                class="hidden md:flex
-                       items-center gap-3"
-            >
-
-                <!-- SOCIAL ICONS -->
-                {% if settings and (settings.whatsapp or settings.facebook or settings.instagram or settings.tiktok) %}
-
-                <div class="flex items-center gap-1.5">
-
-                    {% if settings.whatsapp %}
-                    <a
-                        href="https://wa.me/{{ settings.whatsapp }}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="WhatsApp"
-                        title="Message us on WhatsApp"
-                        class="nav-social-link"
-                    >
-                        <i class="fa-brands fa-whatsapp"></i>
-                    </a>
-                    {% endif %}
-
-                    {% if settings.facebook %}
-                    <a
-                        href="{{ settings.facebook }}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Facebook"
-                        title="Facebook"
-                        class="nav-social-link"
-                    >
-                        <i class="fa-brands fa-facebook-f"></i>
-                    </a>
-                    {% endif %}
-
-                    {% if settings.instagram %}
-                    <a
-                        href="{{ settings.instagram }}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Instagram"
-                        title="Instagram"
-                        class="nav-social-link"
-                    >
-                        <i class="fa-brands fa-instagram"></i>
-                    </a>
-                    {% endif %}
-
-                    {% if settings.tiktok %}
-                    <a
-                        href="{{ settings.tiktok }}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="TikTok"
-                        title="TikTok"
-                        class="nav-social-link"
-                    >
-                        <i class="fa-brands fa-tiktok"></i>
-                    </a>
-                    {% endif %}
-
-                </div>
-
-                <span class="w-px h-6 bg-gray-200" aria-hidden="true"></span>
-
-                {% endif %}
-
-
-                <a
-                    href="tel:{{ phone }}"
-                    class="text-sm font-semibold
-                           text-gray-700
-                           hover:text-red-600
-                           transition-colors"
-                    aria-label="Call Supa Auto Link at {{ phone }}"
-                >
-                    ☎ {{ phone }}
-                </a>
-
-
-                <a
-                    href="{{ url_for('public.bikes') }}"
-                    class="btn-red"
-                >
-                    Browse Bikes
-                </a>
-
-            </div>
-
-
-
-            <!-- =================================================
-                 MOBILE MENU BUTTON
-            ================================================== -->
-            <button
-                type="button"
-                data-menu-button
-                class="md:hidden w-10 h-10
-                       rounded-lg border border-gray-200
-                       flex items-center justify-center
-                       hover:bg-gray-50 transition"
-                aria-label="Toggle navigation menu"
-                aria-expanded="false"
-                aria-controls="mobile-navigation"
-            >
-                <span aria-hidden="true">
-                    ☰
-                </span>
-            </button>
-
-        </div>
-
-    </div>
-
-
-
-    <!-- =====================================================
-         MOBILE NAVIGATION
-    ====================================================== -->
-    <div
-        id="mobile-navigation"
-        data-mobile-menu
-        class="hidden md:hidden
-               border-t border-gray-100
-               bg-white px-4 py-4
-               space-y-2"
-    >
-
-        <nav aria-label="Mobile navigation">
-
-            <div class="space-y-2">
-
-                <a
-                    href="{{ url_for('public.home') }}"
-                    class="mobile-link"
-                    {% if request.endpoint == 'public.home' %}aria-current="page"{% endif %}
-                >
-                    Home
-                </a>
-
-
-                <a
-                    href="{{ url_for('public.bikes') }}"
-                    class="mobile-link"
-                    {% if request.endpoint == 'public.bikes' %}aria-current="page"{% endif %}
-                >
-                    Available Bikes
-                </a>
-
-
-                <a
-                    href="{{ url_for('public.about') }}"
-                    class="mobile-link"
-                    {% if request.endpoint == 'public.about' %}aria-current="page"{% endif %}
-                >
-                    About Us
-                </a>
-
-
-                <a
-                    href="{{ url_for('public.contact') }}"
-                    class="mobile-link"
-                    {% if request.endpoint == 'public.contact' %}aria-current="page"{% endif %}
-                >
-                    Contact
-                </a>
-
-            </div>
+            <span class="site-nav-mark" aria-hidden="true" data-site-mark></span>
 
         </nav>
 
 
-        <!-- MOBILE CALL BUTTON -->
-        <a
-            href="tel:{{ phone }}"
-            class="btn-red block text-center mt-3"
-            aria-label="Call Supa Auto Link at {{ phone }}"
-        >
-            Call {{ phone }}
+        <!-- =================================================
+             CALL + MENU BUTTON
+        ================================================== -->
+        <a class="site-call" href="tel:{{ phone }}" aria-label="Call {{ phone }}">
+            Call<span>&nbsp;{{ phone }}</span>
         </a>
 
+        <button
+            class="site-menu-button"
+            type="button"
+            aria-haspopup="dialog"
+            data-menu-open
+        >
+            Menu
+        </button>
 
-        <!-- MOBILE SOCIAL ICONS -->
-        {% if settings and (settings.whatsapp or settings.facebook or settings.instagram or settings.tiktok) %}
-
-        <div class="flex items-center justify-center gap-3 pt-4 mt-2 border-t border-gray-100">
-
-            {% if settings.whatsapp %}
-            <a
-                href="https://wa.me/{{ settings.whatsapp }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="WhatsApp"
-                title="Message us on WhatsApp"
-                class="nav-social-link"
-            >
-                <i class="fa-brands fa-whatsapp"></i>
-            </a>
-            {% endif %}
-
-            {% if settings.facebook %}
-            <a
-                href="{{ settings.facebook }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-                title="Facebook"
-                class="nav-social-link"
-            >
-                <i class="fa-brands fa-facebook-f"></i>
-            </a>
-            {% endif %}
-
-            {% if settings.instagram %}
-            <a
-                href="{{ settings.instagram }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                title="Instagram"
-                class="nav-social-link"
-            >
-                <i class="fa-brands fa-instagram"></i>
-            </a>
-            {% endif %}
-
-            {% if settings.tiktok %}
-            <a
-                href="{{ settings.tiktok }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="TikTok"
-                title="TikTok"
-                class="nav-social-link"
-            >
-                <i class="fa-brands fa-tiktok"></i>
-            </a>
-            {% endif %}
-
-        </div>
-
-        {% endif %}
+        <noscript>
+            <a class="site-menu-link" href="#footer-links">Menu</a>
+        </noscript>
 
     </div>
 
 </header>
+
+
+<!-- =========================================================
+     PHONE MENU
+     A native dialog: Escape closes it and focus stays inside.
+========================================================= -->
+<dialog class="site-menu" aria-label="Menu" data-menu>
+
+    <div class="site-menu-top">
+        <span class="site-menu-name">{{ business }}</span>
+        <button class="site-menu-button" type="button" data-menu-close>Close</button>
+    </div>
+
+    <nav aria-label="Main">
+        {% for label, address, endpoints in links %}
+            <a
+                href="{{ address }}"
+                style="--i: {{ loop.index0 }}"
+                {% if request.endpoint in endpoints %}aria-current="page"{% endif %}
+            >{{ label }}</a>
+        {% endfor %}
+    </nav>
+
+    <div class="site-menu-contact">
+        <a class="site-call" href="tel:{{ phone }}">Call {{ phone }}</a>
+        {% if settings and settings.whatsapp %}
+            <a
+                class="site-menu-whatsapp"
+                href="https://wa.me/{{ settings.whatsapp }}"
+                target="_blank"
+                rel="noopener noreferrer"
+            >WhatsApp</a>
+        {% endif %}
+    </div>
+
+</dialog>
