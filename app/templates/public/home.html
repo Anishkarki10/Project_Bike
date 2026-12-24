@@ -4,429 +4,545 @@
 Supa Auto Link — Second-Hand Bikes in Kathmandu
 {% endblock %}
 
+{% block head %}
+    {% include "partials/public_assets.html" %}
+{% endblock %}
+
+
+{% from "partials/macros.html" import photo_url, rupees, bike_item %}
+
+
 {% block content %}
 
-<!-- =========================================================
-     HERO SECTION
-========================================================= -->
-<section class="relative overflow-hidden bg-[#111] text-white">
+{% set phone = settings.phone if settings and settings.phone else '9860541990' %}
+{% set address = settings.address if settings and settings.address else 'Nayabazar-16, Kathmandu, Nepal' %}
+{% set business = settings.business_name if settings and settings.business_name else 'Supa Auto Link' %}
+{% set whatsapp = settings.whatsapp if settings and settings.whatsapp else '' %}
+{% set newest = bikes[0] if bikes else none %}
 
-    <div
-        class="absolute inset-0
-               bg-[radial-gradient(circle_at_75%_30%,rgba(212,43,43,0.22),transparent_35%)]"
-    ></div>
-
-    <div
-        class="relative max-w-7xl mx-auto
-               px-4 sm:px-6 lg:px-8
-               py-20 lg:py-28
-               grid lg:grid-cols-2
-               gap-12 items-center"
-    >
-
-        <!-- HERO CONTENT -->
-        <div>
-
-            <div
-                class="inline-flex items-center gap-2
-                       text-xs font-bold
-                       tracking-[0.2em]
-                       text-red-400 uppercase mb-5"
-            >
-                Est. 2023 · Kathmandu
-            </div>
-
-
-            <h1
-                class="font-display
-                       text-5xl sm:text-6xl lg:text-7xl
-                       font-extrabold leading-[0.95]"
-            >
-                Find Your
-                <br>
-
-                <span class="text-red-500">
-                    Next Ride.
-                </span>
-            </h1>
-
-
-            <p
-                class="mt-6 text-lg
-                       text-gray-300
-                       max-w-xl leading-relaxed"
-            >
-                Quality second-hand bikes & scooters with
-                transparent pricing, full details and
-                straightforward showroom support.
-            </p>
-
-
-            <div class="mt-8 flex flex-wrap gap-3">
-
-                <a
-                    href="{{ url_for('public.bikes') }}"
-                    class="btn-red text-base px-6 py-3"
-                >
-                    Browse Available Bikes
-                </a>
-
-
-                <a
-                    href="{{ url_for('public.contact') }}"
-                    class="px-6 py-3
-                           border border-white/20
-                           rounded-lg font-bold
-                           hover:bg-white hover:text-black
-                           transition"
-                >
-                    Contact Supa Auto Link
-                </a>
-
-            </div>
-
-        </div>
-
-
-
-        <!-- =================================================
-             HERO BIKE
-        ================================================== -->
-        <div class="relative">
-
-            <div
-                class="absolute -inset-10
-                       bg-red-600/10
-                       rounded-full blur-3xl"
-            ></div>
-
-
-            {% if bikes %}
-
-                {% set hero = bikes[0] %}
-
-                {% if hero.cover_image %}
-
-                    <img
-                        class="relative rounded-3xl
-                               w-full aspect-[4/3]
-                               object-cover shadow-2xl"
-
-                        src="{{
-                            hero.cover_image
-                            if hero.cover_image.startswith('http')
-                            else url_for(
-                                'static',
-                                filename='uploads/bikes/' ~ hero.cover_image
-                            )
-                        }}"
-
-                        alt="{{ hero.name }}"
-                        width="800"
-                        height="600"
-                        fetchpriority="high"
-                    >
-
-                {% else %}
-
-                    <div
-                        class="relative rounded-3xl
-                               aspect-[4/3]
-                               bg-gradient-to-br
-                               from-gray-800 to-black
-                               border border-white/10
-                               flex items-center justify-center
-                               text-gray-500"
-                    >
-                        Bike image unavailable
-                    </div>
-
-                {% endif %}
-
-
-            {% else %}
-
-                <div
-                    class="relative rounded-3xl
-                           aspect-[4/3]
-                           bg-gradient-to-br
-                           from-gray-800 to-black
-                           border border-white/10
-                           flex items-center justify-center
-                           text-gray-500"
-                >
-                    No bikes currently available
-                </div>
-
-            {% endif %}
-
-        </div>
-
-    </div>
-
-</section>
-
-
+<div class="page">
 
 <!-- =========================================================
-     BUSINESS FEATURES
+     OPENING
 ========================================================= -->
-<section class="border-b border-gray-200 bg-gray-50">
+<section class="opening" data-opening>
 
-    <div
-        class="max-w-7xl mx-auto
-               px-4 py-5
-               grid grid-cols-2 md:grid-cols-5
-               gap-4 text-center
-               text-xs sm:text-sm
-               font-bold tracking-wide"
-    >
+    <div class="opening-photo {{ '' if newest and newest.cover_image else 'is-logo' }}">
 
-        <span>BUY</span>
+        {% if newest and newest.cover_image %}
 
-        <span>SELL</span>
-
-        <span>EXCHANGE</span>
-
-        <span>TRANSPARENT PRICING</span>
-
-        <span>KATHMANDU</span>
-
-    </div>
-
-</section>
-
-
-
-<!-- =========================================================
-     AVAILABLE BIKES
-========================================================= -->
-<section
-    class="max-w-7xl mx-auto
-           px-4 sm:px-6 lg:px-8 py-16"
->
-
-    <div
-        class="flex items-end
-               justify-between gap-4 mb-8"
-    >
-
-        <div>
-
-            <p
-                class="text-red-600 text-xs
-                       font-bold tracking-[.2em]
-                       uppercase"
+            <img
+                src="{{ photo_url(newest.cover_image) }}"
+                alt="{{ newest.name }}"
+                width="1000"
+                height="700"
+                fetchpriority="high"
             >
-                Latest Stock
-            </p>
-
-
-            <h2
-                class="font-display text-4xl
-                       font-extrabold mt-1"
-            >
-                Available Bikes
-            </h2>
-
-        </div>
-
-
-        <a
-            href="{{ url_for('public.bikes') }}"
-            class="font-bold text-sm
-                   hover:text-red-600"
-        >
-            View all bikes →
-        </a>
-
-    </div>
-
-
-
-    {% if bikes %}
-
-        <div
-            class="grid md:grid-cols-2
-                   lg:grid-cols-3 gap-6"
-        >
-
-            {% for bike in bikes %}
-
-                {% include "partials/bike_card.html" %}
-
-            {% endfor %}
-
-        </div>
-
-
-    {% else %}
-
-        <div
-            class="rounded-2xl bg-gray-50
-                   border border-gray-200
-                   p-12 text-center
-                   text-gray-500"
-        >
-            No available bikes yet.
-        </div>
-
-    {% endif %}
-
-</section>
-
-
-
-<!-- =========================================================
-     BUY / SELL / EXCHANGE
-========================================================= -->
-<section
-    class="bg-gray-50
-           border-y border-gray-200"
->
-
-    <div
-        class="max-w-7xl mx-auto
-               px-4 sm:px-6 lg:px-8 py-16"
-    >
-
-        <div class="grid lg:grid-cols-3 gap-6">
-
-            {% for title, text in [
-
-                (
-                    'BUY',
-                    'Browse quality pre-owned motorcycles and scooters currently available at our showroom.'
-                ),
-
-                (
-                    'SELL',
-                    'Want to sell your existing bike? Contact us and share the vehicle details.'
-                ),
-
-                (
-                    'EXCHANGE',
-                    'Ask about exchanging your current two-wheeler for another available vehicle.'
-                )
-
-            ] %}
-
-                <div
-                    class="bg-white rounded-2xl
-                           border border-gray-200 p-7"
-                >
-
-                    <span
-                        class="text-red-600
-                               font-display text-4xl
-                               font-extrabold"
-                    >
-                        {{ title }}
-                    </span>
-
-
-                    <p
-                        class="text-gray-600
-                               mt-4 leading-relaxed"
-                    >
-                        {{ text }}
-                    </p>
-
-                </div>
-
-            {% endfor %}
-
-        </div>
-
-    </div>
-
-</section>
-
-
-
-<!-- =========================================================
-     WHY SUPA AUTO LINK
-========================================================= -->
-<section
-    class="max-w-7xl mx-auto
-           px-4 sm:px-6 lg:px-8
-           py-16
-           grid lg:grid-cols-2
-           gap-10 items-center"
->
-
-    <div>
-
-        <p
-            class="text-red-600 text-xs
-                   font-bold tracking-[.2em]
-                   uppercase"
-        >
-            Why Supa Auto Link
-        </p>
-
-
-        <h2
-            class="font-display text-4xl
-                   font-extrabold mt-2"
-        >
-            Simple, clear and local.
-        </h2>
-
-
-        {% if settings and settings.about_content %}
-
-            <p
-                class="mt-5 text-gray-600
-                       leading-relaxed
-                       whitespace-pre-line"
-            >
-                {{ settings.about_content }}
-            </p>
 
         {% else %}
 
-            <p
-                class="mt-5 text-gray-600
-                       leading-relaxed"
+            <img
+                src="{{ url_for('static', filename='images/logo.png') }}"
+                alt="{{ business }}"
+                width="1254"
+                height="1254"
             >
-                Supa Auto Link provides quality second-hand
-                motorcycles and scooters with clear vehicle
-                information and transparent pricing.
-            </p>
 
         {% endif %}
 
     </div>
 
+    <h1 class="opening-title">
+        <span class="line"><span>Second-hand bikes</span></span>
+        <span class="line"><span>in Kathmandu</span></span>
+    </h1>
+
+    <p class="opening-context">
+        {% if bikes %}
+            Check the price, kilometres and condition here.
+            Then come and see the bike at our showroom.
+        {% else %}
+            We buy, sell and exchange motorcycles and scooters.
+        {% endif %}
+    </p>
+
+    <div class="opening-action">
+        <a class="button" href="{{ '#stock' if bikes else url_for('public.contact') }}">
+            {{ 'Find a bike' if bikes else 'Contact the showroom' }}
+        </a>
+    </div>
+
+    {% if newest %}
+        <a
+            class="opening-caption"
+            href="{{ url_for('public.bike_detail', bike_id=newest.id) }}"
+        >
+            Newest in stock: <strong>{{ newest.name }}</strong>
+        </a>
+    {% endif %}
+
+</section>
 
 
-    <div class="grid sm:grid-cols-2 gap-4">
+<!-- =========================================================
+     STOCK FINDER
 
-        {% for item in [
+     The form also works without JavaScript: it opens the
+     full catalogue with the same filters.
+========================================================= -->
+<section class="stock wrap" id="stock" aria-labelledby="stock-title">
 
-            'Quality Second-Hand Vehicles',
+{% if bikes %}
 
-            'Clear Vehicle Information',
+    {% set prices = bikes | map(attribute='price') | map('float') | list %}
+    {% set low = ((prices | min) // 5000 * 5000) | int %}
+    {% set high = ((((prices | max) + 4999) // 5000) * 5000) | int %}
+    {% set types = bikes | map(attribute='category') | unique | list %}
 
-            'Transparent Pricing',
+    <form
+        class="finder"
+        id="finder"
+        action="{{ url_for('public.bikes') }}"
+        method="GET"
+        data-finder
+    >
 
-            'Buy, Sell & Exchange'
+        <h2 id="stock-title">What is your budget?</h2>
 
-        ] %}
+        <div class="budget">
+            <label for="budget">Show bikes up to</label>
 
-            <div
-                class="rounded-xl
-                       border border-gray-200
-                       p-5 font-bold"
+            <output class="budget-value" for="budget" data-budget-value>
+                {{ rupees(high) }}
+            </output>
+
+            <input
+                id="budget"
+                type="range"
+                name="max_price"
+                min="{{ low }}"
+                max="{{ high if high > low else low + 5000 }}"
+                step="5000"
+                value="{{ high if high > low else low + 5000 }}"
+                data-budget
             >
-                ✓ {{ item }}
-            </div>
+        </div>
 
-        {% endfor %}
+        {% if 'motorcycle' in types and 'scooter' in types %}
+            <fieldset class="segments">
+                <legend>Type</legend>
+
+                {% for value, label in [
+                    ('', 'All'),
+                    ('motorcycle', 'Motorcycles'),
+                    ('scooter', 'Scooters')
+                ] %}
+                    <label>
+                        <input
+                            type="radio"
+                            name="category"
+                            value="{{ value }}"
+                            {% if not value %}checked{% endif %}
+                        >
+                        <span>{{ label }}</span>
+                    </label>
+                {% endfor %}
+            </fieldset>
+        {% endif %}
+
+        <p class="finder-count" role="status" data-count>
+            {{ bikes | length }} {{ 'bike' if bikes | length == 1 else 'bikes' }} in stock
+        </p>
+
+        <button class="button" type="submit" data-submit>Open full list</button>
+
+    </form>
+
+
+    <div class="results">
+
+        <ul class="bikes" data-bikes>
+
+            {% for bike in bikes %}
+
+                {{ bike_item(bike, hidden=loop.index > 6) }}
+
+            {% endfor %}
+
+        </ul>
+
+        <button class="button results-more" type="submit" form="finder" data-submit>Open full list</button>
+
+        <div class="no-match" data-no-match hidden>
+            <p data-no-match-text></p>
+            <button class="button" type="button" data-raise>Raise the budget</button>
+        </div>
+
+    </div>
+
+{% else %}
+
+    <div class="stock-empty">
+        <h2 id="stock-title">No bikes in stock right now</h2>
+        <p>
+            Call <a href="tel:{{ phone }}">{{ phone }}</a>
+            and tell us what you are looking for.
+        </p>
+    </div>
+
+{% endif %}
+
+</section>
+
+
+<!-- =========================================================
+     CLOSE LOOK: LOWEST KILOMETRES
+========================================================= -->
+{% if close_look %}
+
+{% set photos = close_look.images if close_look.images else ([close_look.cover_image] if close_look.cover_image else []) %}
+
+<section class="look" aria-labelledby="look-title" data-look>
+
+    <div class="look-stage">
+
+        {% if photos %}
+            {% for path in photos[:4] %}
+                <img
+                    src="{{ photo_url(path) }}"
+                    alt="{{ close_look.name ~ ', photo ' ~ loop.index if loop.first else '' }}"
+                    width="1000"
+                    height="700"
+                    loading="lazy"
+                    {% if loop.first %}class="is-on"{% endif %}
+                >
+            {% endfor %}
+        {% else %}
+            <span class="no-photo">No photo yet</span>
+        {% endif %}
+
+    </div>
+
+    <div class="look-facts">
+
+        <div class="fact" data-fact>
+            <h2 id="look-title">{{ close_look.name }}</h2>
+            <p class="figure">
+                <span data-number="{{ close_look.km_travelled }}">{{ "{:,}".format(close_look.km_travelled) }}</span> km
+            </p>
+            <p>The lowest kilometres of any bike in stock.</p>
+        </div>
+
+        <div class="fact" data-fact>
+            <h3>Year and engine</h3>
+            <p class="figure">{{ close_look.year }}</p>
+            <p>
+                {{ close_look.engine_cc }} cc{% if close_look.fuel_type %}, {{ close_look.fuel_type | lower }}{% endif %}{% if close_look.transmission %}, {{ close_look.transmission }}{% endif %}
+            </p>
+        </div>
+
+        {% if close_look.condition_text or close_look.known_issues %}
+            <div class="fact" data-fact>
+                <h3>Condition</h3>
+                {% if close_look.condition_text %}
+                    <p class="figure">{{ close_look.condition_text }}</p>
+                {% endif %}
+                {% if close_look.known_issues %}
+                    <p>Known issues: {{ close_look.known_issues }}</p>
+                {% endif %}
+                {% if close_look.service_info %}
+                    <p>Service: {{ close_look.service_info }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="fact" data-fact>
+            <h3>Price</h3>
+            <p class="figure">{{ rupees(close_look.price) if close_look.price else 'Ask us' }}</p>
+            <a class="button" href="{{ url_for('public.bike_detail', bike_id=close_look.id) }}">
+                See this bike
+            </a>
+        </div>
 
     </div>
 
 </section>
+
+{% endif %}
+
+
+<!-- =========================================================
+     BRANDS
+========================================================= -->
+{% if brand_groups | length > 1 %}
+
+<section class="brands" aria-labelledby="brands-title" data-brands>
+
+    <div class="wrap brands-grid">
+
+        <h2 id="brands-title">Know the brand you want?</h2>
+
+        <ul class="brand-list {{ 'is-long' if brand_groups | length > 6 }}">
+
+            {% for group in brand_groups %}
+                <li>
+                    <a
+                        href="{{ url_for('public.bikes', brand=group.name) }}"
+                        data-brand="{{ loop.index0 }}"
+                    >
+                        <span class="brand-name">{{ group.name }}</span>
+                        <span class="brand-count">
+                            {{ group.count }} {{ 'bike' if group.count == 1 else 'bikes' }}
+                        </span>
+                    </a>
+                </li>
+            {% endfor %}
+
+        </ul>
+
+        <div class="brand-photos" aria-hidden="true">
+            {% for group in brand_groups %}
+                <span
+                    data-brand-photo="{{ loop.index0 }}"
+                    {% if loop.first %}class="is-on"{% endif %}
+                >
+                    {% if group.bike.cover_image %}
+                        <img
+                            src="{{ photo_url(group.bike.cover_image) }}"
+                            alt=""
+                            width="800"
+                            height="600"
+                            loading="lazy"
+                        >
+                    {% endif %}
+                    <span class="brand-caption">{{ group.bike.name }}</span>
+                </span>
+            {% endfor %}
+        </div>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
+<!-- =========================================================
+     COMPARE TWO BIKES (needs JavaScript)
+========================================================= -->
+{% if compare_bikes | length > 1 %}
+
+<section class="compare wrap" aria-labelledby="compare-title" data-compare hidden>
+
+    <h2 id="compare-title">Stuck between two?</h2>
+
+    <p class="compare-answer" role="status" data-compare-answer></p>
+
+    <div class="compare-table">
+
+        <div class="compare-row compare-picks">
+            <span></span>
+            {% for side, label in [('a', 'First bike'), ('b', 'Second bike')] %}
+                <div>
+                    <label for="compare-{{ side }}">{{ label }}</label>
+                    <select id="compare-{{ side }}" class="input" data-pick="{{ side }}">
+                        {% for bike in compare_bikes %}
+                            <option value="{{ bike.id }}">{{ bike.name }}{% if bike.year %} ({{ bike.year }}){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% for key, label in [
+            ('price', 'Price'),
+            ('km', 'Kilometres'),
+            ('year', 'Year'),
+            ('engine', 'Engine'),
+            ('owners', 'Owners'),
+            ('transmission', 'Gears'),
+            ('condition', 'Condition')
+        ] %}
+            <div class="compare-row" data-row="{{ key }}">
+                <h3>{{ label }}</h3>
+                <p data-side="a"></p>
+                <p data-side="b"></p>
+            </div>
+        {% endfor %}
+
+        <div class="compare-row compare-links">
+            <span></span>
+            <a class="button" data-link="a" href="{{ url_for('public.bikes') }}">See first bike</a>
+            <a class="button" data-link="b" href="{{ url_for('public.bikes') }}">See second bike</a>
+        </div>
+
+    </div>
+
+    <script type="application/json" data-compare-data>{{ compare_bikes | tojson }}</script>
+
+</section>
+
+{% endif %}
+
+
+<!-- =========================================================
+     SELL OR EXCHANGE
+========================================================= -->
+<section class="sell" id="sell" aria-labelledby="sell-title">
+
+    <div class="wrap sell-grid">
+
+        <div class="sell-intro">
+            <h2 id="sell-title">Sell or exchange your bike</h2>
+            <p>
+                Tell us what you ride. The showroom gets your message
+                and your phone number.
+            </p>
+            <p>
+                Prefer to talk? Call <a href="tel:{{ phone }}">{{ phone }}</a>{% if whatsapp %}
+                or <a href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener noreferrer">message us on WhatsApp</a>{% endif %}.
+            </p>
+        </div>
+
+        <form
+            class="sell-form"
+            action="{{ url_for('public.submit_inquiry') }}"
+            method="POST"
+            data-sell
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="needs-js" data-sell-helper>
+
+                <fieldset class="segments">
+                    <legend>I want to</legend>
+                    <label>
+                        <input type="radio" data-deal value="sell" name="deal" checked>
+                        <span>Sell</span>
+                    </label>
+                    <label>
+                        <input type="radio" data-deal value="exchange" name="deal">
+                        <span>Exchange</span>
+                    </label>
+                </fieldset>
+
+                <div class="pair">
+                    <div class="wide">
+                        <label for="sell-bike">Your bike</label>
+                        <input id="sell-bike" class="input" type="text" maxlength="100" placeholder="Honda Shine 125" data-own="bike">
+                    </div>
+                    <div>
+                        <label for="sell-year">Year</label>
+                        <input id="sell-year" class="input" type="text" inputmode="numeric" maxlength="4" data-own="year">
+                    </div>
+                    <div>
+                        <label for="sell-km">Kilometres</label>
+                        <input id="sell-km" class="input" type="text" inputmode="numeric" maxlength="9" data-own="km">
+                    </div>
+                </div>
+
+                {% if bikes %}
+                    <div data-exchange hidden>
+                        <label for="sell-for">Exchange for</label>
+                        <select id="sell-for" class="input" name="bike_id" disabled>
+                            <option value="">Not decided yet</option>
+                            {% for bike in bikes %}
+                                <option value="{{ bike.id }}">{{ bike.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <div class="pair">
+                <div>
+                    <label for="sell-name">Your name</label>
+                    <input id="sell-name" class="input" type="text" name="name" maxlength="120" autocomplete="name" required>
+                </div>
+                <div>
+                    <label for="sell-phone">Phone number</label>
+                    <input
+                        id="sell-phone"
+                        class="input"
+                        type="tel"
+                        name="phone"
+                        maxlength="40"
+                        autocomplete="tel"
+                        pattern="[0-9+\-\s\(\)]{7,40}"
+                        title="Use at least 7 digits"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div>
+                <label for="sell-message">Message to the showroom</label>
+                <textarea id="sell-message" class="input" name="message" rows="4" minlength="3" maxlength="2000" required data-message></textarea>
+            </div>
+
+            <button class="button" type="submit">Send to showroom</button>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     ABOUT
+========================================================= -->
+<section class="about wrap" aria-labelledby="about-title">
+
+    <img
+        src="{{ url_for('static', filename='images/logo.png') }}"
+        alt=""
+        width="1254"
+        height="1254"
+        loading="lazy"
+    >
+
+    <div>
+        <h2 id="about-title">Who we are</h2>
+
+        <p class="about-text">{{ settings.about_content if settings and settings.about_content else 'Supa Auto Link is a second-hand motorcycle and scooter showroom in Kathmandu.' }}</p>
+
+        <a class="text-link" href="{{ url_for('public.about') }}">Read more about us</a>
+    </div>
+
+</section>
+
+
+{% include "partials/visit.html" %}
+
+
+<!-- =========================================================
+     PHONE ACTION BAR
+========================================================= -->
+<div class="quick" data-quick>
+    <a href="tel:{{ phone }}">Call</a>
+    {% if whatsapp %}
+        <a href="https://wa.me/{{ whatsapp }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    {% endif %}
+    <a class="is-main" href="{{ url_for('public.bikes') }}">All bikes</a>
+</div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+    <script
+        src="{{ url_for('static', filename='js/public.js') }}"
+        defer
+    ></script>
 
 {% endblock %}

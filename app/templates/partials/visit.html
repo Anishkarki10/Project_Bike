@@ -1,0 +1,38 @@
+{% from "partials/macros.html" import map_frame, directions_url %}
+
+{% set phone = settings.phone if settings and settings.phone else '9860541990' %}
+{% set address = settings.address if settings and settings.address else 'Nayabazar-16, Kathmandu, Nepal' %}
+{% set business = settings.business_name if settings and settings.business_name else 'Supa Auto Link' %}
+
+<!-- =========================================================
+     VISIT
+========================================================= -->
+<section class="visit wrap" id="visit" aria-labelledby="visit-title">
+
+    <div class="visit-text">
+
+        <h2 id="visit-title">Come and see the bikes</h2>
+
+        <p class="visit-address">{{ address }}</p>
+
+        {% if settings and settings.opening_hours %}
+            <p class="visit-hours">{{ settings.opening_hours }}</p>
+        {% endif %}
+
+        <div class="visit-actions">
+            <a
+                class="button"
+                href="{{ directions_url(business, address) }}"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Get directions
+            </a>
+            <a class="text-link" href="tel:{{ phone }}">Call {{ phone }}</a>
+        </div>
+
+    </div>
+
+    {{ map_frame() }}
+
+</section>

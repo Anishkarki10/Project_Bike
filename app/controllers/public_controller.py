@@ -202,17 +202,152 @@ class PublicController:
 
         data = self._common()
 
-        data["bikes"] = (
+        stock = (
             self.bike_model
-            .get_available_featured(
-                6
+            .get_all(
+                status="available"
             )
         )
+
+        close_look = (
+            self._lowest_km_bike(
+                stock
+            )
+        )
+
+        if close_look:
+
+            close_look["images"] = (
+                self.bike_model
+                .get_images(
+                    close_look["id"]
+                )
+            )
+
+        data.update({
+
+            "bikes":
+                stock,
+
+            "close_look":
+                close_look,
+
+            "brand_groups":
+                self._brand_groups(
+                    stock
+                ),
+
+            "compare_bikes":
+                self._compare_data(
+                    stock
+                )
+        })
 
         return render_template(
             "public/home.html",
             **data
         )
+
+    # =========================================================
+    # LOWEST KILOMETRE BIKE
+    # =========================================================
+    def _lowest_km_bike(
+        self,
+        stock
+    ):
+
+        # -----------------------------------------------------
+        # Zero usually means the distance was not entered.
+        # -----------------------------------------------------
+        with_distance = [
+            bike
+            for bike in stock
+            if bike.get("km_travelled")
+        ]
+
+        if not with_distance:
+            return None
+
+        return min(
+            with_distance,
+            key=lambda bike:
+                bike["km_travelled"]
+        )
+
+    # =========================================================
+    # BRANDS IN STOCK
+    # =========================================================
+    def _brand_groups(
+        self,
+        stock
+    ):
+
+        groups = {}
+
+        for bike in stock:
+
+            brand = (
+                bike.get("brand")
+                or ""
+            ).strip()
+
+            if not brand:
+                continue
+
+            group = groups.setdefault(
+                brand.lower(),
+                {
+                    "name": brand,
+                    "count": 0,
+                    "bike": bike
+                }
+            )
+
+            group["count"] += 1
+
+            if (
+                not group["bike"].get("cover_image")
+                and bike.get("cover_image")
+            ):
+                group["bike"] = bike
+
+        return sorted(
+            groups.values(),
+            key=lambda group: (
+                -group["count"],
+                group["name"].lower()
+            )
+        )
+
+    # =========================================================
+    # COMPARISON DATA
+    #
+    # This is sent to the browser as JSON. List public fields
+    # one by one. Never pass whole rows: they hold the
+    # purchase price and expenses.
+    # =========================================================
+    def _compare_data(
+        self,
+        stock
+    ):
+
+        return [
+            {
+                "id": bike["id"],
+                "name": bike["name"],
+                "price": float(
+                    bike.get("price")
+                    or 0
+                ),
+                "km": bike.get("km_travelled") or 0,
+                "year": bike.get("year"),
+                "engine": bike.get("engine_cc"),
+                "owners": bike.get("owners"),
+                "transmission": bike.get("transmission") or "",
+                "condition": bike.get("condition_text") or ""
+            }
+            for bike in stock
+        ]
 
     # =========================================================
     # AVAILABLE BIKES
@@ -320,6 +455,45 @@ class PublicController:
         )
 
         # -----------------------------------------------------
+        # SORT WHITELIST
+        #
+        # get_all() already returns the newest bike first.
+        # Bikes without a distance go last in the km list.
+        # -----------------------------------------------------
+        sort_keys = {
+
+            "price_low":
+                lambda bike:
+                    bike["price"],
+
+            "price_high":
+                lambda bike:
+                    -bike["price"],
+
+            "km_low":
+                lambda bike: (
+                    not bike["km_travelled"],
+                    bike["km_travelled"]
+                )
+        }
+
+        sort = (
+            request.args.get(
+                "sort",
+                ""
+            )
+        )
+
+        if sort not in sort_keys:
+            sort = ""
+
+        if sort:
+            rows = sorted(
+                rows,
+                key=sort_keys[sort]
+            )
+
+        # -----------------------------------------------------
         # LOAD GALLERY IMAGES
         # -----------------------------------------------------
         for bike in rows:
@@ -338,18 +512,93 @@ class PublicController:
             "bikes":
                 rows,
 
-            "brands":
-                self.bike_model
-                .get_brands(),
+            # Only brands that are in stock now.
+            "brand_groups":
+                self._brand_groups(
+                    self.bike_model
+                    .get_all(
+                        status=status
+                    )
+                ),
+
+            "chips":
+                self._filter_chips(
+                    filters,
+                    sort
+                ),
 
             "filters":
-                filters
+                filters,
+
+            "sort":
+                sort
         })
 
         return render_template(
             "public/bikes.html",
             **data
         )
+
+    # =========================================================
+    # ACTIVE FILTER CHIPS
+    #
+    # Each chip links to the same list without that filter.
+    # =========================================================
+    def _filter_chips(
+        self,
+        filters,
+        sort
+    ):
+
+        active = {
+            field: filters[field]
+            for field in (
+                "search",
+                "brand",
+                "category",
+                "min_price",
+                "max_price"
+            )
+            if filters[field]
+        }
+
+        for field in (
+            "min_price",
+            "max_price"
+        ):
+            if field in active:
+                active[field] = (
+                    f"{active[field]:.0f}"
+                )
+
+        chips = []
+
+        for field, value in active.items():
+
+            label = value
+
+            if field == "min_price":
+                label = f"From Rs. {int(value):,}"
+
+            if field == "max_price":
+                label = f"Up to Rs. {int(value):,}"
+
+            args = {
+                name: other
+                for name, other in active.items()
+                if name != field
+            }
+
+            if sort:
+                args["sort"] = sort
+
+            chips.append({
+                "field": field,
+                "label": label,
+                "args": args
+            })
+
+        return chips
 
     # =========================================================
     # BIKE DETAILS
@@ -460,9 +709,28 @@ class PublicController:
     # =========================================================
     def about(self):
 
+        data = self._common()
+
+        stock = (
+            self.bike_model
+            .get_all(
+                status="available"
+            )
+        )
+
+        # Show a real listing, with a photo if there is one.
+        data["example"] = next(
+            (
+                bike
+                for bike in stock
+                if bike.get("cover_image")
+            ),
+            stock[0] if stock else None
+        )
+
         return render_template(
             "public/about.html",
-            **self._common()
+            **data
         )
 
     # =========================================================

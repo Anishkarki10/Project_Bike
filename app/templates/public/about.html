@@ -4,95 +4,43 @@
 About Us — Supa Auto Link
 {% endblock %}
 
+{% block head %}
+    {% include "partials/public_assets.html" %}
+{% endblock %}
+
+
+{% from "partials/macros.html" import photo_url, rupees %}
+
+
 {% block content %}
 
+{% set business = settings.business_name if settings and settings.business_name else 'Supa Auto Link' %}
+
+<div class="page">
+
 <!-- =========================================================
-     ABOUT HERO
+     OPENING
 ========================================================= -->
-<section class="bg-[#111] text-white">
+<section class="about-opening">
 
-    <div
-        class="max-w-7xl mx-auto
-               px-4 sm:px-6 lg:px-8
-               py-20
-               grid lg:grid-cols-2
-               gap-10 items-center"
-    >
+    <div class="wrap">
 
-        <!-- =================================================
-             ABOUT CONTENT
-        ================================================== -->
         <div>
-
-            <p
-                class="text-red-400
-                       text-xs font-bold
-                       tracking-[.2em]"
-            >
-                ESTD 2023
-            </p>
-
-
-            <h1
-                class="font-display
-                       text-5xl sm:text-6xl
-                       font-extrabold mt-3"
-            >
-                About Supa Auto Link
+            <h1 class="page-title">
+                <span class="line"><span>About</span></span>
+                <span class="line"><span>{{ business }}</span></span>
             </h1>
 
-
-            <p
-                class="text-gray-300
-                       leading-8 mt-6
-                       whitespace-pre-line
-                       break-words"
-            >
-                {% if settings and settings.about_content %}
-
-                    {{ settings.about_content }}
-
-                {% else %}
-
-                    Supa Auto Link is a second-hand motorcycle
-                    and scooter showroom based in Nayabazar,
-                    Kathmandu. We help customers buy, sell and
-                    exchange pre-owned two-wheelers with clear
-                    vehicle information and transparent pricing.
-
-                {% endif %}
-            </p>
-
-
-            <div
-                class="mt-7
-                       font-display
-                       text-2xl font-bold
-                       text-red-500"
-            >
-                BUY • SELL • EXCHANGE
-            </div>
-
+            <p>{{ settings.about_content if settings and settings.about_content else 'Supa Auto Link is a second-hand motorcycle and scooter showroom in Nayabazar, Kathmandu.' }}</p>
         </div>
 
-
-        <!-- =================================================
-             LOGO
-        ================================================== -->
-        <div
-            class="bg-white
-                   rounded-3xl
-                   p-8"
-        >
-
+        <div class="about-disc">
             <img
                 src="{{ url_for('static', filename='images/logo.png') }}"
-                class="w-full
-                       max-h-[420px]
-                       object-contain"
-                alt="Supa Auto Link"
+                alt="{{ business }} logo. Established 2023."
+                width="1254"
+                height="1254"
             >
-
         </div>
 
     </div>
@@ -101,105 +49,100 @@ About Us — Supa Auto Link
 
 
 <!-- =========================================================
-     BUSINESS VALUES
+     BUY, SELL, EXCHANGE
 ========================================================= -->
-<section
-    class="max-w-7xl mx-auto
-           px-4 sm:px-6 lg:px-8
-           py-16"
->
+<section class="services wrap" aria-label="What we do">
 
-    <div class="grid md:grid-cols-3 gap-6">
+    {% for title, text, label, link in [
+        (
+            'Buy',
+            'See the bikes and scooters we have now, each with its asking price.',
+            'See available bikes',
+            url_for('public.bikes')
+        ),
+        (
+            'Sell',
+            'Send us the model, year and kilometres of the bike you want to sell.',
+            'Sell your bike',
+            url_for('public.home') ~ '#sell'
+        ),
+        (
+            'Exchange',
+            'Tell us what you ride now and which of our bikes you want instead.',
+            'Exchange your bike',
+            url_for('public.home', deal='exchange') ~ '#sell'
+        )
+    ] %}
 
-
-        <!-- =================================================
-             CLEAR INFORMATION
-        ================================================== -->
-        <div
-            class="rounded-2xl
-                   border border-gray-200
-                   p-7"
-        >
-
-            <h2
-                class="font-display
-                       text-2xl font-bold"
-            >
-                Clear Information
-            </h2>
-
-
-            <p
-                class="mt-3
-                       text-gray-600
-                       leading-7"
-            >
-                We present model, year, price,
-                kilometres and condition details clearly.
-            </p>
-
+        <div class="service">
+            <h2>{{ title }}</h2>
+            <p>{{ text }}</p>
+            <a class="button" href="{{ link }}">{{ label }}</a>
         </div>
 
+    {% endfor %}
 
-        <!-- =================================================
-             TRANSPARENT PRICING
-        ================================================== -->
-        <div
-            class="rounded-2xl
-                   border border-gray-200
-                   p-7"
-        >
+</section>
 
-            <h2
-                class="font-display
-                       text-2xl font-bold"
+
+<!-- =========================================================
+     WHAT A LISTING SHOWS
+========================================================= -->
+{% if example %}
+
+<section class="listing" aria-labelledby="listing-title">
+
+    <div class="listing-photo">
+        {% if example.cover_image %}
+            <img
+                src="{{ photo_url(example.cover_image) }}"
+                alt="{{ example.name }}"
+                width="1000"
+                height="700"
+                loading="lazy"
             >
-                Transparent Pricing
-            </h2>
+        {% else %}
+            <span class="no-photo">No photo yet</span>
+        {% endif %}
+    </div>
 
+    <div class="listing-text">
 
-            <p
-                class="mt-3
-                       text-gray-600
-                       leading-7"
-            >
-                Customers can see the asking price
-                before visiting the showroom.
-            </p>
+        <h2 id="listing-title">Know the bike before you visit</h2>
 
-        </div>
+        <p>This is what we list for the {{ example.name }}, in stock now.</p>
 
+        <dl>
+            {% for label, value in [
+                ('Price', rupees(example.price) if example.price else ''),
+                ('Kilometres', '{:,} km'.format(example.km_travelled) if example.km_travelled else ''),
+                ('Year', example.year),
+                ('Engine', example.engine_cc ~ ' cc' if example.engine_cc else ''),
+                ('Owners', example.owners),
+                ('Condition', example.condition_text),
+                ('Known issues', example.known_issues)
+            ] if value %}
+                <dt>{{ label }}</dt>
+                <dd>{{ value }}</dd>
+            {% endfor %}
+        </dl>
 
-        <!-- =================================================
-             LOCAL SUPPORT
-        ================================================== -->
-        <div
-            class="rounded-2xl
-                   border border-gray-200
-                   p-7"
-        >
-
-            <h2
-                class="font-display
-                       text-2xl font-bold"
-            >
-                Local Support
-            </h2>
-
-
-            <p
-                class="mt-3
-                       text-gray-600
-                       leading-7"
-            >
-                Visit us in Nayabazar, Kathmandu
-                for direct discussion and vehicle viewing.
-            </p>
-
-        </div>
+        <a class="button" href="{{ url_for('public.bike_detail', bike_id=example.id) }}">See this bike</a>
 
     </div>
 
 </section>
 
+{% endif %}
+
+
+{% include "partials/visit.html" %}
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/public.js') }}" defer></script>
 {% endblock %}

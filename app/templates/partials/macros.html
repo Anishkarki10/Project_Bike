@@ -1,0 +1,101 @@
+{# =========================================================
+   SHARED PUBLIC PAGE HELPERS
+
+   {% from "partials/macros.html" import photo_url, rupees %}
+========================================================= #}
+
+
+{% macro photo_url(path) -%}
+    {{ path if path.startswith('http') else url_for('static', filename='uploads/bikes/' ~ path) }}
+{%- endmacro %}
+
+
+{% macro rupees(value) -%}
+    Rs. {{ "{:,.0f}".format(value or 0) }}
+{%- endmacro %}
+
+
+{# One bike in a list. Pass bike.images to let visitors flick through photos. #}
+{% macro bike_item(bike, hidden=False) %}
+
+    {% set photos = (([bike.cover_image] if bike.cover_image else []) + (bike.images or [])) | unique | list %}
+
+    <li
+        data-id="{{ bike.id }}"
+        data-price="{{ bike.price or 0 }}"
+        data-type="{{ bike.category }}"
+        data-name="{{ bike.name }}"
+        {% if hidden %}hidden{% endif %}
+    >
+        <a href="{{ url_for('public.bike_detail', bike_id=bike.id) }}">
+
+            <span class="bike-photo" {% if photos | length > 1 %}data-flick{% endif %}>
+
+                {% if photos %}
+
+                    <img
+                        src="{{ photo_url(photos[0]) }}"
+                        alt=""
+                        width="800"
+                        height="600"
+                        loading="lazy"
+                    >
+
+                    {% if photos | length > 1 %}
+                        <span class="flick-marks" aria-hidden="true">
+                            {% for path in photos[:6] %}
+                                <span data-src="{{ photo_url(path) }}" {% if loop.first %}class="is-on"{% endif %}></span>
+                            {% endfor %}
+                        </span>
+                    {% endif %}
+
+                {% else %}
+
+                    <span class="no-photo">No photo yet</span>
+
+                {% endif %}
+
+            </span>
+
+            <span class="bike-text">
+
+                <strong>{{ bike.name }}</strong>
+
+                <span class="bike-facts">
+                    <span>{{ bike.year }},</span>
+                    <span>{{ "{:,}".format(bike.km_travelled or 0) }} km,</span>
+                    <span>{{ bike.engine_cc }} cc</span>
+                </span>
+
+                <span class="bike-price">
+                    {{ rupees(bike.price) if bike.price else 'Ask for the price' }}
+                    {% if bike.original_price and bike.original_price > bike.price %}
+                        <s><span class="sr-only">Before: </span>{{ rupees(bike.original_price) }}</s>
+                    {% endif %}
+                </span>
+
+            </span>
+
+        </a>
+    </li>
+
+{% endmacro %}
+
+
+{% macro map_frame() %}
+
+    <iframe
+        class="map"
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3531.883894726833!2d85.30602257546785!3d27.72087087617479!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39eb190005a2b3fb%3A0xedc0694c14839deb!2sSupa%20Auto%20link!5e0!3m2!1sen!2snp!4v1786077644410!5m2!1sen!2snp"
+        title="Map showing Supa Auto Link"
+        loading="lazy"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+    ></iframe>
+
+{% endmacro %}
+
+
+{% macro directions_url(business, address) -%}
+    https://www.google.com/maps/search/?api=1&query={{ (business ~ ', ' ~ address) | urlencode }}
+{%- endmacro %}

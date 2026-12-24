@@ -65,6 +65,7 @@
                 <a
                     href="{{ url_for('public.home') }}"
                     class="nav-link"
+                    {% if request.endpoint == 'public.home' %}aria-current="page"{% endif %}
                 >
                     Home
                 </a>
@@ -73,6 +74,7 @@
                 <a
                     href="{{ url_for('public.bikes') }}"
                     class="nav-link"
+                    {% if request.endpoint == 'public.bikes' %}aria-current="page"{% endif %}
                 >
                     Available Bikes
                 </a>
@@ -81,6 +83,7 @@
                 <a
                     href="{{ url_for('public.about') }}"
                     class="nav-link"
+                    {% if request.endpoint == 'public.about' %}aria-current="page"{% endif %}
                 >
                     About Us
                 </a>
@@ -89,6 +92,7 @@
                 <a
                     href="{{ url_for('public.contact') }}"
                     class="nav-link"
+                    {% if request.endpoint == 'public.contact' %}aria-current="page"{% endif %}
                 >
                     Contact
                 </a>
@@ -236,6 +240,7 @@
                 <a
                     href="{{ url_for('public.home') }}"
                     class="mobile-link"
+                    {% if request.endpoint == 'public.home' %}aria-current="page"{% endif %}
                 >
                     Home
                 </a>
@@ -244,6 +249,7 @@
                 <a
                     href="{{ url_for('public.bikes') }}"
                     class="mobile-link"
+                    {% if request.endpoint == 'public.bikes' %}aria-current="page"{% endif %}
                 >
                     Available Bikes
                 </a>
@@ -252,6 +258,7 @@
                 <a
                     href="{{ url_for('public.about') }}"
                     class="mobile-link"
+                    {% if request.endpoint == 'public.about' %}aria-current="page"{% endif %}
                 >
                     About Us
                 </a>
@@ -260,6 +267,7 @@
                 <a
                     href="{{ url_for('public.contact') }}"
                     class="mobile-link"
+                    {% if request.endpoint == 'public.contact' %}aria-current="page"{% endif %}
                 >
                     Contact
                 </a>
